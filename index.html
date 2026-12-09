@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Buddhist Lam Bing Yim Memorial School P.5 5A Chapter 6 Travel fun</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
@@ -58,9 +59,15 @@
     }
     .animate-gold-glow { animation: goldShimmer 2.2s ease-in-out infinite; }
     .pet-garden-stage {
-      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 52%, #86efac 52%, #4ade80 100%);
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 58%, #86efac 58%, #4ade80 100%);
       position: relative;
       overflow: hidden;
+      touch-action: none;
+    }
+    #petGarden3DCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
   </style>
 </head>
@@ -133,7 +140,7 @@
   <!-- 2. MAIN APPLICATION CONTAINER -->
   <div id="appContainer" class="hidden max-w-4xl mx-auto px-2.5 md:px-4 pt-2 space-y-2">
 
-    <!-- COMPACT TOP HEADER BAR (Non-sticky on desktop so questions are never blocked) -->
+    <!-- COMPACT TOP HEADER BAR -->
     <header class="bg-white/95 backdrop-blur-md rounded-2xl shadow-md border-2 border-indigo-100 p-2 md:p-2.5 z-30">
       <div class="flex flex-wrap items-center justify-between gap-1.5">
         <div class="flex items-center gap-1.5 flex-wrap">
@@ -242,7 +249,10 @@
         </div>
         <div class="flex items-center gap-1.5 flex-wrap">
           <button id="toggleGardenGrassBtn" onclick="togglePetGardenVisibility()" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold btn-3d flex items-center gap-1">
-            <span>🌿</span><span>Show Grass</span>
+            <span>🌿</span><span>Show 3D Lawn (打開3D草地)</span>
+          </button>
+          <button id="hideAndSeekBtn" onclick="triggerHideAndSeekAction()" class="px-2.5 py-1 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold btn-3d flex items-center gap-1">
+            <span>🙈</span><span>Hide &amp; Seek (躲貓貓)</span>
           </button>
           <button onclick="petAndHugAll()" class="px-2.5 py-1 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-extrabold btn-3d flex items-center gap-1">
             <span>✋</span><span>Hug (+❤️)</span>
@@ -280,8 +290,22 @@
       </div>
 
       <div id="petGardenCollapsiblePanel" class="hidden space-y-2 pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 bg-emerald-50/95 px-2.5 py-1.5 rounded-xl border border-emerald-200">
+          <span id="hideSeekStatusText" class="text-[11px] font-extrabold text-emerald-950">
+            🧊 3D Lawn: Drag to rotate 360° • Tap hiding pets behind bushes/house!
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="triggerHideAndSeekAction()" class="px-2 py-0.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-[10px] font-extrabold">
+              🙈 Hide Pets
+            </button>
+            <button type="button" onclick="reset3DCameraView()" class="px-2 py-0.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-[10px] font-extrabold">
+              🎥 Reset 3D Angle
+            </button>
+          </div>
+        </div>
+
         <div id="gardenMoveToolbar" class="hidden flex flex-wrap items-center justify-between gap-1.5 bg-sky-50/95 px-2.5 py-1.5 rounded-xl border border-sky-200">
-          <span id="gardenMoveHint" class="text-[11px] font-extrabold text-sky-900">🖐️ Tap or drag items in the garden to move them!</span>
+          <span id="gardenMoveHint" class="text-[11px] font-extrabold text-sky-900">🖐️ Select an item below &amp; tap the 3D lawn to move it!</span>
           <button type="button" onclick="resetGardenItemPositions()" class="px-2 py-0.5 rounded-lg bg-white hover:bg-sky-100 border border-sky-300 text-sky-800 text-[10px] font-extrabold">
             🔄 Reset Positions
           </button>
@@ -292,19 +316,18 @@
             <span class="text-[11px] font-extrabold text-amber-900">🎒 Food Bag:</span>
             <div id="foodBagButtons" class="flex items-center gap-1 flex-wrap"></div>
           </div>
-          <span id="foodPlacementHint" class="text-[11px] font-extrabold text-emerald-700"></span>
+          <span id="foodPlacementHint" class="text-[11px] font-extrabold text-emerald-700">Select food then tap 3D grass!</span>
         </div>
 
         <div id="cozyPetGarden"
-          onclick="handleGardenGroundClick(event)"
           ondragover="event.preventDefault()"
           ondrop="handleGardenGardenDrop(event)"
-          class="pet-garden-stage h-44 md:h-52 rounded-2xl border-2 border-emerald-300 shadow-inner cursor-pointer">
-          <div class="absolute top-1.5 left-3 text-base opacity-80 pointer-events-none">☁️</div>
-          <div class="absolute top-2 right-10 text-base opacity-80 pointer-events-none">☀️</div>
-          <div class="absolute bottom-11 left-3 text-2xl pointer-events-none">🏠</div>
-          <div id="gardenFurnitureLayer" class="absolute inset-0 z-10 pointer-events-none"></div>
-          <div id="gardenPetsLayer" class="absolute inset-0 z-20 pointer-events-none"></div>
+          class="pet-garden-stage h-56 md:h-72 rounded-2xl border-2 border-emerald-400 shadow-inner cursor-grab active:cursor-grabbing">
+          <canvas id="petGarden3DCanvas"></canvas>
+          <div id="gardenHudOverlay" class="absolute inset-0 z-20 pointer-events-none"></div>
+          <div class="absolute bottom-1.5 right-2 z-30 bg-slate-900/70 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full pointer-events-none">
+            🖱️ / 👆 Drag 360° • Tap Pets
+          </div>
         </div>
 
         <div id="mainPetSquadArena" class="flex flex-wrap items-center gap-2"></div>
@@ -528,6 +551,7 @@
       attemptLogs: [],
       speechRate: 0.75,
       showPetGarden: false,
+      hidingPets: {},
       showVocabHint: false,
       showRefPassage: false,
       revealedLineTranslations: {},
@@ -866,7 +890,6 @@
     // STAGE 2: UNSCRAMBLE SENTENCES (30 QUESTIONS FROM ALL 3 READING PASSAGES)
     // =========================================================================
     const STAGE2_UNSCRAMBLE = [
-      // Text 1: Travel Corner – Our Holidays (Q1–Q10)
       { prompt: '1/30 [Text 1: Travel Corner] • Rearrange the words:', zh: '你曾經到香港以外的地方旅遊嗎？', words: ['Have', 'you', 'ever travelled', 'outside Hong Kong', '?'], answer: 'Have you ever travelled outside Hong Kong ?' },
       { prompt: '2/30 [Text 1: Travel Corner] • Rearrange the words:', zh: '我只到香港以外的地方旅遊過一次。', words: ['I have', 'only travelled', 'outside Hong Kong', 'once', '.'], answer: 'I have only travelled outside Hong Kong once .' },
       { prompt: '3/30 [Text 1: Travel Corner] • Rearrange the words:', zh: '去年聖誕節，我們一家人去韓國滑雪。', words: ['Last Christmas,', 'my family', 'went skiing', 'in Korea', '.'], answer: 'Last Christmas, my family went skiing in Korea .' },
@@ -878,7 +901,6 @@
       { prompt: '9/30 [Text 1: Travel Corner] • Rearrange the words:', zh: '幾年前，我們一家人去長洲度週末。', words: ['A few years ago,', 'my family went', 'to Cheung Chau', 'for the weekend', '.'], answer: 'A few years ago, my family went to Cheung Chau for the weekend .' },
       { prompt: '10/30 [Text 1: Travel Corner] • Rearrange the words:', zh: '傍晚時，我們在海邊享用了美味的海鮮大餐。', words: ['In the evening,', 'we had a', 'delicious seafood feast', 'by the sea', '.'], answer: 'In the evening, we had a delicious seafood feast by the sea .' },
 
-      // Text 2: Australia – Famous Places (Q11–Q20)
       { prompt: '11/30 [Text 2: Australia Places] • Rearrange the words:', zh: '艾爾斯岩又稱烏魯魯，是世界上最大的岩石。', words: ['Ayers Rock', 'is the', 'largest rock', 'in the world', '.'], answer: 'Ayers Rock is the largest rock in the world .' },
       { prompt: '12/30 [Text 2: Australia Places] • Rearrange the words:', zh: '繞行它一圈需要兩小時。', words: ['It', 'takes', 'two hours', 'to walk around it', '.'], answer: 'It takes two hours to walk around it .' },
       { prompt: '13/30 [Text 2: Australia Places] • Rearrange the words:', zh: '烏魯魯在一天中不同時間會改變顏色。', words: ['Uluru', 'changes colour', 'at different times', 'of day', '.'], answer: 'Uluru changes colour at different times of day .' },
@@ -890,7 +912,6 @@
       { prompt: '19/30 [Text 2: Australia Places] • Rearrange the words:', zh: '自 1973 年以來人們在這裡欣賞音樂會和戲劇。', words: ['People', 'have enjoyed', 'concerts and plays here', 'since 1973', '.'], answer: 'People have enjoyed concerts and plays here since 1973 .' },
       { prompt: '20/30 [Text 2: Australia Places] • Rearrange the words:', zh: '遊客來黃金海岸衝浪或觀鯨。', words: ['Visitors come', 'to the Gold Coast', 'where they can', 'go surfing or watch whales', '.'], answer: 'Visitors come to the Gold Coast where they can go surfing or watch whales .' },
 
-      // Text 3: Daisy's E-mail from Toronto (Q21–Q30)
       { prompt: "21/30 [Text 3: Daisy's E-mail] • Rearrange the words:", zh: '我們幾天前回到家，但我仍有嚴重的時差反應。', words: ['We got home', 'a few days ago', "but I've still got", 'really bad jet lag', '.'], answer: "We got home a few days ago but I've still got really bad jet lag ." },
       { prompt: "22/30 [Text 3: Daisy's E-mail] • Rearrange the words:", zh: '多倫多是一個很適合居住的好城市。', words: ['Toronto', 'is a', 'great city', 'to live in', '.'], answer: 'Toronto is a great city to live in .' },
       { prompt: "23/30 [Text 3: Daisy's E-mail] • Rearrange the words:", zh: '我已經去過加拿大國家電視塔兩次了。', words: ["I've", 'been', 'to the CN Tower', 'twice already', '.'], answer: "I've been to the CN Tower twice already ." },
@@ -974,7 +995,6 @@
       { type: 'tf', question: '30/57 (True / False). Daisy attached a map of Toronto to her e-mail.', zhQ: '判斷是非：Daisy 在電郵中附上了多倫多最佳景點的地圖。', options: ['True', 'False'], answer: 'True', explain: 'Line 11: "I’ve attached a map of the best places..."' },
 
       // Part C: Cloze Passage Fill-in-the-Blanks (18 Qs: 6 per passage, Q31–Q48)
-      // Text 1 Cloze (Q31–Q36)
       { type: 'cloze', passageTag: '🧩 Text 1 Cloze (1/6)', question: '31/57 [Cloze - Text 1]. Last Christmas, Colin went ______ (1) in Korea and tried snow tubing.', zhQ: '填充（課文一）：去年聖誕節，Colin 去韓國滑雪（went ___）。提示：動詞 -ing 形式。', answer: 'skiing', clue: 'Use the "-ing" activity word after "went" (see L01).', explain: 'Line 01: went skiing in Korea.' },
       { type: 'cloze', passageTag: '🧩 Text 1 Cloze (2/6)', question: '32/57 [Cloze - Text 1]. When Colin rode on the ski lift, his ______ (2) fell off and his right foot was freezing.', zhQ: '填充（課文一）：坐滑雪吊車時，他的靴子（___）掉下來了。提示：單數名詞。', answer: 'boot', clue: 'Singular noun for footwear worn in the snow (see L01).', explain: 'Line 01: until my boot fell off.' },
       { type: 'cloze', passageTag: '🧩 Text 1 Cloze (3/6)', question: '33/57 [Cloze - Text 1]. Joan has been to Australia many times because her ______ (3) live there.', zhQ: '填充（課文一）：Joan 去過澳洲很多次，因為她的祖父母（___）住在那裡。提示：眾數名詞。', answer: 'grandparents', clue: 'Plural family noun (see L02).', explain: 'Line 02: because my grandparents live there.' },
@@ -982,7 +1002,6 @@
       { type: 'cloze', passageTag: '🧩 Text 1 Cloze (5/6)', question: '35/57 [Cloze - Text 1]. In Cheung Chau, Angie’s dad rode a ______ (5) with Angie and her sister in the back.', zhQ: '填充（課文一）：在長洲，爸爸踩三輪車（___）載著 Angie 和妹妹。提示：單數名詞。', answer: 'tricycle', clue: 'Three-wheeled vehicle in Cheung Chau (see L03).', explain: 'Line 03: Dad rode a tricycle.' },
       { type: 'cloze', passageTag: '🧩 Text 1 Cloze (6/6)', question: '36/57 [Cloze - Text 1]. In the evening, Angie’s family enjoyed a delicious ______ (6) feast by the sea.', zhQ: '填充（課文一）：傍晚時，他們在海邊享用了美味的海鮮（___）大餐。提示：名詞。', answer: 'seafood', clue: 'Food from the sea: _____ feast (see L03).', explain: 'Line 03: a delicious seafood feast by the sea.' },
 
-      // Text 2 Cloze (Q37–Q42) — includes Workbook p.22 Joe's Postcard Cloze!
       { type: 'cloze', passageTag: '🧩 Text 2 Cloze (1/6 • Postcard)', question: '37/57 [Cloze - Text 2 Postcard]. Hi Granny, We’re in Sydney now. It’s like Hong Kong because they both have a busy ______ (1) with lots of boats.', zhQ: '填充（工作紙 p.22 明信片）：悉尼和香港一樣，都有一個繁忙的海港（___）。提示：單數名詞。', answer: 'harbour', clue: 'Singular noun: Sydney _____ (see L06 & Workbook p.22).', explain: 'Workbook p.22: both have a busy harbour with lots of boats.' },
       { type: 'cloze', passageTag: '🧩 Text 2 Cloze (2/6 • Postcard)', question: '38/57 [Cloze - Text 2 Postcard]. We watched a ______ (2) at the Sydney Opera House.', zhQ: '填充（工作紙 p.22 明信片）：我們在悉尼歌劇院看了一場音樂會（___ / play）。提示：單數名詞。', answer: 'concert', acceptAlso: ['play'], clue: 'Singular noun: a _____ or play (see L06 & Workbook p.22).', explain: 'Workbook p.22: watched a concert / play at the Sydney Opera House.' },
       { type: 'cloze', passageTag: '🧩 Text 2 Cloze (3/6 • Postcard)', question: '39/57 [Cloze - Text 2 Postcard]. The show at the Sydney Opera House was ______ (3)!', zhQ: '填充（工作紙 p.22 明信片）：這場表演非常精彩刺激（___）。提示：形容詞（見黃金海岸最後一行）。', answer: 'exciting', clue: 'Adjective from the Gold Coast section (see L07 & Workbook p.22).', explain: 'Workbook p.22: The show was exciting.' },
@@ -990,7 +1009,6 @@
       { type: 'cloze', passageTag: '🧩 Text 2 Cloze (5/6)', question: '41/57 [Cloze - Text 2]. The Great Barrier Reef is the world’s largest coral ______ (5).', zhQ: '填充（課文二）：大堡礁是世界上最大的珊瑚礁（coral ___）。提示：單數名詞。', answer: 'reef', clue: 'Singular noun: coral _____ (see L05).', explain: 'Line 05: the world’s largest coral reef.' },
       { type: 'cloze', passageTag: '🧩 Text 2 Cloze (6/6)', question: '42/57 [Cloze - Text 2]. At the Gold Coast, visitors can go ______ (6) or watch whales on the beaches.', zhQ: '填充（課文二）：在黃金海岸，遊客可以衝浪（go ___）或觀鯨。提示：動詞 -ing 形式。', answer: 'surfing', clue: 'Water sport "-ing" word after "go" (see L07).', explain: 'Line 07: where they can go surfing or watch whales.' },
 
-      // Text 3 Cloze (Q43–Q48)
       { type: 'cloze', passageTag: '🧩 Text 3 Cloze (1/6)', question: '43/57 [Cloze - Text 3]. Daisy got home a few days ago, so she still has really bad jet ______ (1).', zhQ: '填充（課文三）：Daisy 幾天前剛回到家，所以仍有嚴重的時差反應（jet ___）。提示：名詞。', answer: 'lag', clue: 'Noun completing "jet ___" (see L08).', explain: 'Line 08: really bad jet lag.' },
       { type: 'cloze', passageTag: '🧩 Text 3 Cloze (2/6)', question: '44/57 [Cloze - Text 3]. Toronto’s most famous place is the CN ______ (2), which has fantastic views of the city.', zhQ: '填充（課文三）：多倫多最著名的地方是加拿大國家電視塔（CN ___）。提示：單數名詞。', answer: 'Tower', acceptAlso: ['tower'], clue: 'Singular noun: CN _____ (see L09).', explain: 'Line 09: the CN Tower.' },
       { type: 'cloze', passageTag: '🧩 Text 3 Cloze (3/6)', question: '45/57 [Cloze - Text 3]. Last year, Daisy went on a boat trip to Niagara Falls and the waterfalls sounded like ______ (3).', zhQ: '填充（課文三）：尼亞加拉大瀑布的聲音聽起來像雷聲（___）。提示：名詞。', answer: 'thunder', clue: 'Loud storm sound noun (see L10).', explain: 'Line 10: they sounded like thunder!' },
@@ -1853,6 +1871,7 @@
 
       initQuestionRuntime();
       updateAllUI();
+      initPetGarden3D();
       startGardenSimulationLoop();
 
       const ownedCnt = getUniqueOwnedPetsCount(state.ownedPets);
@@ -1931,131 +1950,10 @@
       );
     }
 
-    function parseProsodySegmentsFromGuide(intonationHtml, fallbackText, baseRate) {
-      const isSlow = baseRate <= 0.68;
-      if (!intonationHtml) {
-        return [{
-          text: fallbackText,
-          rate: baseRate,
-          pitch: 1.06,
-          pauseAfter: isSlow ? 260 : 120,
-          stress: 'normal'
-        }];
-      }
-
-      const container = document.createElement('div');
-      container.innerHTML = intonationHtml;
-
-      const tokens = [];
-      const walk = (node, activeStress = 'normal') => {
-        if (node.nodeType === Node.TEXT_NODE) {
-          const val = node.textContent || '';
-          if (val) tokens.push({ text: val, stress: activeStress });
-          return;
-        }
-        if (node.nodeType !== Node.ELEMENT_NODE) return;
-        const cls = node.className || '';
-        let nextStress = activeStress;
-        if (cls.includes('bg-rose-200')) nextStress = 'strong';
-        else if (cls.includes('bg-amber-200')) nextStress = 'medium';
-
-        if (node.textContent && node.textContent.trim() === '|') {
-          tokens.push({ pause: true });
-          return;
-        }
-        if (node.textContent && node.textContent.includes('↗')) {
-          tokens.push({ tone: 'rising' });
-          return;
-        }
-        if (node.textContent && node.textContent.includes('↘')) {
-          tokens.push({ tone: 'falling' });
-          return;
-        }
-        node.childNodes.forEach(child => walk(child, nextStress));
-      };
-      walk(container);
-
-      const segments = [];
-      let currentPhrase = [];
-      let phrasePeakStress = 'normal';
-
-      const flushPhrase = (tone = 'neutral', explicitPause = 0) => {
-        const rawJoined = currentPhrase.join('').replace(/\s+/g, ' ').replace(/\s+([,.!?;:])/g, '$1').trim();
-        currentPhrase = [];
-        if (!rawJoined) {
-          if (explicitPause > 0 && segments.length > 0) {
-            segments[segments.length - 1].pauseAfter += explicitPause;
-          }
-          phrasePeakStress = 'normal';
-          return;
-        }
-
-        let spokenText = rawJoined.replace(/^Is\s+(?=[A-Z])/g, 'Is, ');
-        let pitch = 1.05;
-        let rate = baseRate;
-
-        if (phrasePeakStress === 'strong') {
-          pitch = 1.22;
-          rate = Math.max(0.56, baseRate * 0.90);
-        } else if (phrasePeakStress === 'medium') {
-          pitch = 1.13;
-          rate = Math.max(0.58, baseRate * 0.95);
-        }
-
-        if (tone === 'rising') {
-          pitch = Math.max(pitch, 1.22);
-          if (!/[?!]$/.test(spokenText)) spokenText = spokenText.replace(/[.,]+$/, '') + '?';
-        } else if (tone === 'falling') {
-          pitch = phrasePeakStress === 'strong' ? 1.12 : 0.96;
-        }
-
-        segments.push({
-          text: spokenText,
-          rate,
-          pitch,
-          pauseAfter: explicitPause || (isSlow ? 240 : 110),
-          stress: phrasePeakStress
-        });
-        phrasePeakStress = 'normal';
-      };
-
-      tokens.forEach(tok => {
-        if (tok.pause) {
-          flushPhrase('neutral', isSlow ? 440 : 300);
-        } else if (tok.tone) {
-          flushPhrase(tok.tone, isSlow ? 300 : 180);
-        } else if (tok.text !== undefined) {
-          const parts = tok.text.split(/(\|)/);
-          parts.forEach(part => {
-            if (part === '|') {
-              flushPhrase('neutral', isSlow ? 440 : 300);
-            } else if (part) {
-              if (tok.stress === 'strong') phrasePeakStress = 'strong';
-              else if (tok.stress === 'medium' && phrasePeakStress !== 'strong') phrasePeakStress = 'medium';
-              currentPhrase.push(part);
-              if (/[.!?]\s*$/.test(part)) {
-                flushPhrase('neutral', isSlow ? 280 : 150);
-              }
-            }
-          });
-        }
-      });
-      flushPhrase('neutral', 0);
-
-      return segments.length > 0 ? segments : [{
-        text: fallbackText,
-        rate: baseRate,
-        pitch: 1.06,
-        pauseAfter: 0,
-        stress: 'normal'
-      }];
-    }
-
     function speakStage1Guided(qIdx, overrideRate = null) {
       const item = STAGE1_READ_ALOUD[qIdx];
       if (!item) return;
       const rate = overrideRate !== null ? Number(overrideRate) : Number(state.speechRate || 0.85);
-      // Read the complete paragraph once cleanly without repeating or skipping sentences
       speakEnglish(item.text, rate, 'aiVoiceStatusBadge');
     }
 
@@ -2083,9 +1981,10 @@
     function speakEnglish(text, overrideRate = null, statusBadgeId = 'aiVoiceStatusBadge') {
       const cleanText = String(text || '')
         .replace(/<[^>]*>/g, ' ')
-        .replace(/^\d+\/\d+\s*(\([^)]+\))?\.\s*/i, '')
+        .replace(/^\d+\/\d+\s*(\[[^\]]+\]|\([^)]+\))?\.\s*/i, '')
         .replace(/\(delete\s+([a-zA-Z]+)\)/gi, 'delete $1')
         .replace(/\([^)]*\)/g, ' ')
+        .replace(/\b(\d+)\s*km\b/gi, '$1 kilometres')
         .replace(/_{2,}/g, ' blank ')
         .replace(/\s+/g, ' ')
         .trim();
@@ -2299,8 +2198,10 @@
       `;
 
       const wordsHtml = item.text.split(' ').map(w => {
-        const clean = w.replace(/[^a-zA-Z']/g, '').replace(/'/g, "\\'");
-        return `<span onclick="speakEnglish('${clean}')" class="cursor-pointer hover:bg-amber-200 rounded px-0.5 transition">${w}</span>`;
+        const clean = w.replace(/[^a-zA-Z'’]/g, '').replace(/’/g, "'").replace(/'/g, "\\'");
+        return clean
+          ? `<span onclick="speakEnglish('${clean}')" class="cursor-pointer hover:bg-amber-200 rounded px-0.5 transition">${w}</span>`
+          : `<span>${w}</span>`;
       }).join(' ');
 
       arena.innerHTML = `
@@ -3098,15 +2999,14 @@
       state.petExp = Math.max(Number(state.petExp || 0), ...allVals);
 
       if (leveledUpNames.length > 0) {
-        state.showPetGarden = true;
         petLevelUpCelebrating = true;
         celebratingPetIds = newlyLeveledIds;
         playConfirmationChime();
-        showToast(`🎊 LEVEL UP! ${leveledUpNames.join(' • ')}!`);
+        showToast(`🎊 LEVEL UP! ${leveledUpNames.join(' • ')}! (Open 3D Lawn to see!)`);
         setTimeout(() => {
           petLevelUpCelebrating = false;
           celebratingPetIds = [];
-          renderCozyPetGarden();
+          if (state.showPetGarden) renderCozyPetGarden();
         }, 2200);
       }
     }
@@ -3228,7 +3128,6 @@
       state.petExps[petId] = 0;
       state.focusedPetId = petId;
       state.petLove += 3;
-      state.showPetGarden = true;
       saveProgress(true);
       updateHeaderAndPetUI();
       renderShopBody();
@@ -3240,7 +3139,7 @@
         openGrandPrizeModal();
         showToast('🏆 CONGRATULATIONS! All 31 / 31 Pets Collected! Free Teacher Gift Unlocked!');
       } else {
-        showToast(`🎉 Adopted ${pet.emoji} ${pet.name} (${ownedCount}/31 collected)!`);
+        showToast(`🎉 Adopted ${pet.emoji} ${pet.name} (${ownedCount}/31)! Tap "Show 3D Lawn" to play!`);
       }
     }
 
@@ -3264,7 +3163,6 @@
         state.foodBag[supplyId] = Number(state.foodBag[supplyId] || 0) + 1;
         state.selectedFoodToPlace = supplyId;
       }
-      state.showPetGarden = true;
       saveProgress(true);
       updateHeaderAndPetUI();
       renderShopBody();
@@ -3318,7 +3216,11 @@
     function togglePetGardenVisibility() {
       state.showPetGarden = !state.showPetGarden;
       updatePetGardenDrawerUI();
-      if (state.showPetGarden) renderCozyPetGarden();
+      if (state.showPetGarden) {
+        initPetGarden3D();
+        resizePetGarden3D();
+        renderCozyPetGarden();
+      }
     }
 
     function updatePetGardenDrawerUI() {
@@ -3327,8 +3229,8 @@
       if (panel) panel.classList.toggle('hidden', !state.showPetGarden);
       if (btn) {
         btn.innerHTML = state.showPetGarden
-          ? '<span>🌿</span><span>Hide Grass</span>'
-          : '<span>🌿</span><span>Show Grass</span>';
+          ? '<span>🌿</span><span>Hide Lawn (收起草地)</span>'
+          : '<span>🌿</span><span>Show 3D Lawn (打開3D草地)</span>';
       }
 
       const pondBtn = document.getElementById('gardenPondRestBtn');
@@ -3404,28 +3306,7 @@
     }
 
     function handleGardenGroundClick(event) {
-      const garden = document.getElementById('cozyPetGarden');
-      if (!garden) return;
-      const rect = garden.getBoundingClientRect();
-      const xPct = Math.round(((event.clientX - rect.left) / rect.width) * 100);
-      const yPct = Math.round(((event.clientY - rect.top) / rect.height) * 100);
-
-      if (state.selectedGardenItemToMove) {
-        moveGardenItemTo(state.selectedGardenItemToMove, xPct, yPct);
-        return;
-      }
-
-      const grassX = Math.max(12, Math.min(88, xPct));
-      const grassY = Math.max(54, Math.min(86, yPct));
-
-      if (state.selectedFoodToPlace && Number(state.foodBag[state.selectedFoodToPlace] || 0) > 0) {
-        placeFoodAt(state.selectedFoodToPlace, grassX, grassY);
-      } else if (state.items.includes('ball')) {
-        state.itemPositions['ball'] = { x: grassX, y: grassY };
-        movePetsToward(grassX, grassY, '⚽');
-        saveProgress(false);
-        renderCozyPetGarden();
-      }
+      // Handled via 3D canvas tap/pointer events
     }
 
     function handleGardenGardenDrop(event) {
@@ -3464,6 +3345,7 @@
 
       const dropObj = { id: Date.now() + Math.random(), foodId, emoji: sup.emoji, x: xPct, y: yPct };
       gardenSim.droppedFoods.push(dropObj);
+      state.hidingPets = {};
       movePetsToward(xPct, yPct, '😋');
 
       setTimeout(() => {
@@ -3508,13 +3390,15 @@
           }
         });
         syncClimbersToTrees();
-        renderCozyPetGarden();
+        if (state.showPetGarden) renderCozyPetGarden();
       }, 1600);
     }
 
     function triggerPondRestAction() {
       state.showPetGarden = true;
       updatePetGardenDrawerUI();
+      resizePetGarden3D();
+      state.hidingPets = {};
       const pondPos = getItemPosition('pond');
       movePetsToward(pondPos.x, Math.min(84, pondPos.y + 4), '😌💤');
       state.petLove += 2;
@@ -3526,6 +3410,8 @@
     function triggerTreeClimbAction() {
       state.showPetGarden = true;
       updatePetGardenDrawerUI();
+      resizePetGarden3D();
+      state.hidingPets = {};
       const treePos = getItemPosition('tree');
       const activeIds = state.activeSquad.length > 0 ? state.activeSquad : state.ownedPets;
       if (activeIds.includes('monkey')) {
@@ -3548,6 +3434,8 @@
     function triggerKoalaTreeAction() {
       state.showPetGarden = true;
       updatePetGardenDrawerUI();
+      resizePetGarden3D();
+      state.hidingPets = {};
       const ePos = getItemPosition('eucalyptus');
       const activeIds = state.activeSquad.length > 0 ? state.activeSquad : state.ownedPets;
       if (activeIds.includes('koala')) {
@@ -3568,8 +3456,6 @@
     }
 
     function petAndHugAll() {
-      state.showPetGarden = true;
-      updatePetGardenDrawerUI();
       const activeIds = state.activeSquad.length > 0 ? state.activeSquad : state.ownedPets;
       if (activeIds.length === 0) {
         showToast('🥚 Visit Pet Shop to adopt your first pet!');
@@ -3592,13 +3478,15 @@
           }
         });
         syncClimbersToTrees();
-        renderCozyPetGarden();
+        if (state.showPetGarden) renderCozyPetGarden();
       }, 1300);
     }
 
     function triggerPlayBallAction() {
       state.showPetGarden = true;
       updatePetGardenDrawerUI();
+      resizePetGarden3D();
+      state.hidingPets = {};
       const newX = Math.floor(20 + Math.random() * 62);
       const newY = Math.floor(58 + Math.random() * 24);
       state.itemPositions['ball'] = { x: newX, y: newY };
@@ -3612,6 +3500,8 @@
     function triggerSleepBedAction() {
       state.showPetGarden = true;
       updatePetGardenDrawerUI();
+      resizePetGarden3D();
+      state.hidingPets = {};
       const bedPos = getItemPosition('bed');
       movePetsToward(bedPos.x, bedPos.y, '💤');
       state.petLove += 2;
@@ -3619,35 +3509,813 @@
       updateHeaderAndPetUI();
     }
 
-    let gardenIntervalStarted = false;
-    function startGardenSimulationLoop() {
-      if (gardenIntervalStarted) return;
-      gardenIntervalStarted = true;
-      setInterval(() => {
-        if (!state.showPetGarden) return;
-        const activeIds = state.activeSquad.length > 0 ? state.activeSquad : state.ownedPets;
-        activeIds.forEach((pid, idx) => {
-          if (pid === 'monkey' && state.items.includes('tree')) return;
-          if (pid === 'koala' && state.items.includes('eucalyptus')) return;
-          const cur = gardenSim.petPositions[pid] || { x: 25 + idx * 16, y: 68 };
-          if (cur.jumping) return;
-          const dx = (Math.random() - 0.5) * 14;
-          const dy = (Math.random() - 0.5) * 8;
-          gardenSim.petPositions[pid] = {
-            x: Math.max(15, Math.min(85, cur.x + dx)),
-            y: Math.max(55, Math.min(84, cur.y + dy)),
-            jumping: false,
-            mood: ''
-          };
+    // =========================================================================
+    // THREE.JS 3D PET GARDEN, 31 PROCEDURAL 3D ANIMALS & HIDE-AND-SEEK ENGINE
+    // =========================================================================
+    const GARDEN_HIDING_SPOTS = [
+      { id: 'bush_left', label: 'Left Berry Bush', xPct: 18, yPct: 78, hideOffsetX: -0.35, hideOffsetZ: -0.45 },
+      { id: 'bush_right', label: 'Right Flower Bush', xPct: 82, yPct: 76, hideOffsetX: 0.35, hideOffsetZ: -0.45 },
+      { id: 'pet_house', label: 'Cozy Pet House', xPct: 16, yPct: 58, hideOffsetX: -0.45, hideOffsetZ: -0.55 },
+      { id: 'big_rock', label: 'Garden Boulder', xPct: 80, yPct: 58, hideOffsetX: 0.45, hideOffsetZ: -0.55 },
+      { id: 'pine_grove', label: 'Back Shrubs', xPct: 50, yPct: 55, hideOffsetX: 0.0, hideOffsetZ: -0.6 }
+    ];
+
+    const PET_3D_COLORS = {
+      dog: { body: 0xd97706, accent: 0xfef3c7, ear: 0x78350f },
+      cat: { body: 0xfb923c, accent: 0xffffff, ear: 0xea580c },
+      bunny: { body: 0xffffff, accent: 0xfbcfe8, ear: 0xf9a8d4 },
+      hamster: { body: 0xf59e0b, accent: 0xffffff, ear: 0xd97706 },
+      panda: { body: 0xffffff, accent: 0x1e293b, ear: 0x0f172a },
+      koala: { body: 0x94a3b8, accent: 0xf1f5f9, ear: 0x64748b },
+      monkey: { body: 0x92400e, accent: 0xfde68a, ear: 0x78350f },
+      fox: { body: 0xea580c, accent: 0xffffff, ear: 0x1e293b },
+      bear: { body: 0x78350f, accent: 0xd97706, ear: 0x451a03 },
+      penguin: { body: 0x1e293b, accent: 0xffffff, beak: 0xf59e0b },
+      duck: { body: 0xfacc15, accent: 0xfef08a, beak: 0xf97316 },
+      chick: { body: 0xfef08a, accent: 0xfde047, beak: 0xf97316 },
+      mouse: { body: 0xcbd5e1, accent: 0xfbcfe8, ear: 0xf472b6 },
+      frog: { body: 0x22c55e, accent: 0xbbf7d0, ear: 0x16a34a },
+      lion: { body: 0xf59e0b, accent: 0xfef3c7, mane: 0xb45309 },
+      tiger: { body: 0xf97316, accent: 0xfef3c7, stripe: 0x1e293b },
+      cow: { body: 0xffffff, accent: 0x1e293b, horn: 0xfde68a },
+      piglet: { body: 0xf9a8d4, accent: 0xf472b6, ear: 0xec4899 },
+      kangaroo: { body: 0xc2410c, accent: 0xfed7aa, ear: 0x9a3412 },
+      redpanda: { body: 0xb45309, accent: 0xffffff, tail: 0x78350f },
+      turtle: { body: 0x4ade80, shell: 0x15803d, accent: 0x86efac },
+      octopus: { body: 0xec4899, accent: 0xfbcfe8, ear: 0xdb2777 },
+      crab: { body: 0xef4444, accent: 0xfca5a5, claw: 0xdc2626 },
+      jellyfish: { body: 0x38bdf8, accent: 0xe0f2fe, ear: 0x0284c7 },
+      crocodile: { body: 0x16a34a, accent: 0xbbf7d0, ridge: 0x14532d },
+      snake: { body: 0x84cc16, accent: 0xfef08a, tongue: 0xef4444 },
+      spider: { body: 0x334155, accent: 0xa855f7, eye: 0xfacc15 },
+      bat: { body: 0x4c1d95, wing: 0x312e81, ear: 0x6d28d9 },
+      unicorn: { body: 0xffffff, mane: 0xf472b6, horn: 0xfacc15 },
+      dragon: { body: 0x10b981, wing: 0xf59e0b, horn: 0xfacc15 },
+      trex: { body: 0x65a30d, accent: 0xd9f99d, ridge: 0x365314 }
+    };
+
+    const garden3D = {
+      initialized: false,
+      scene: null,
+      camera: null,
+      renderer: null,
+      petMeshes: {},
+      itemMeshes: {},
+      hidingSpotMeshes: {},
+      foodMeshes: {},
+      hitTargets: [],
+      orbitTheta: 0.25,
+      orbitPhi: 1.02,
+      orbitRadius: 12.8,
+      isDragging: false,
+      dragMoved: false,
+      prevX: 0,
+      prevY: 0,
+      animFrameId: null
+    };
+
+    function pctToWorld3D(xPct, yPct) {
+      const wx = ((Number(xPct) - 50) / 42) * 4.6;
+      const wz = ((Number(yPct) - 70) / 22) * 3.4;
+      return {
+        x: Math.max(-4.6, Math.min(4.6, wx)),
+        z: Math.max(-3.6, Math.min(3.6, wz))
+      };
+    }
+
+    function update3DCameraOrbit() {
+      if (!garden3D.camera) return;
+      const r = garden3D.orbitRadius;
+      const phi = Math.max(0.45, Math.min(1.32, garden3D.orbitPhi));
+      const theta = garden3D.orbitTheta;
+      garden3D.camera.position.x = r * Math.sin(phi) * Math.sin(theta);
+      garden3D.camera.position.y = r * Math.cos(phi) + 0.6;
+      garden3D.camera.position.z = r * Math.sin(phi) * Math.cos(theta);
+      garden3D.camera.lookAt(0, 0.55, 0);
+    }
+
+    function reset3DCameraView() {
+      garden3D.orbitTheta = 0.25;
+      garden3D.orbitPhi = 1.02;
+      garden3D.orbitRadius = 12.8;
+      update3DCameraOrbit();
+      showToast('🎥 3D Camera angle reset!');
+    }
+
+    function resizePetGarden3D() {
+      const container = document.getElementById('cozyPetGarden');
+      const canvas = document.getElementById('petGarden3DCanvas');
+      if (!container || !canvas || !garden3D.renderer || !garden3D.camera) return;
+      const w = container.clientWidth || 600;
+      const h = container.clientHeight || 240;
+      if (w <= 0 || h <= 0) return;
+      garden3D.camera.aspect = w / h;
+      garden3D.camera.updateProjectionMatrix();
+      garden3D.renderer.setSize(w, h, false);
+    }
+
+    function initPetGarden3D() {
+      if (garden3D.initialized || typeof THREE === 'undefined') return;
+      const container = document.getElementById('cozyPetGarden');
+      const canvas = document.getElementById('petGarden3DCanvas');
+      if (!container || !canvas) return;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xc7ecff);
+      scene.fog = new THREE.FogExp2(0xc7ecff, 0.022);
+
+      const w = container.clientWidth || 640;
+      const h = container.clientHeight || 256;
+      const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 80);
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      garden3D.scene = scene;
+      garden3D.camera = camera;
+      garden3D.renderer = renderer;
+      garden3D.initialized = true;
+
+      // Lights
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0x4ade80, 0.92);
+      hemiLight.position.set(0, 14, 0);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
+      dirLight.position.set(7, 13, 8);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      scene.add(dirLight);
+
+      // 3D Grassy Meadow Island
+      const lawnGeo = new THREE.CylinderGeometry(6.3, 5.7, 0.9, 36);
+      const lawnMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.85 });
+      const lawn = new THREE.Mesh(lawnGeo, lawnMat);
+      lawn.position.y = -0.45;
+      lawn.receiveShadow = true;
+      lawn.userData = { isGround: true };
+      scene.add(lawn);
+      garden3D.groundMesh = lawn;
+
+      const earthRim = new THREE.Mesh(
+        new THREE.CylinderGeometry(5.72, 4.9, 0.55, 36),
+        new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.95 })
+      );
+      earthRim.position.y = -1.1;
+      scene.add(earthRim);
+
+      // Decorative grass tufts & flowers
+      const flowerColors = [0xfacc15, 0xf472b6, 0xffffff, 0x38bdf8];
+      for (let i = 0; i < 24; i++) {
+        const ang = (i / 24) * Math.PI * 2 + 0.2;
+        const rad = 4.6 + (i % 3) * 0.42;
+        const fx = Math.cos(ang) * rad;
+        const fz = Math.sin(ang) * rad * 0.78;
+        const tuft = new THREE.Mesh(
+          new THREE.ConeGeometry(0.16, 0.34, 6),
+          new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x16a34a : 0x22c55e })
+        );
+        tuft.position.set(fx, 0.16, fz);
+        scene.add(tuft);
+
+        if (i % 3 === 0) {
+          const fl = new THREE.Mesh(
+            new THREE.SphereGeometry(0.11, 8, 8),
+            new THREE.MeshStandardMaterial({ color: flowerColors[i % flowerColors.length] })
+          );
+          fl.position.set(fx + 0.12, 0.28, fz);
+          scene.add(fl);
+        }
+      }
+
+      // Build 5 Permanent 3D Hiding Spots (Bushes, House, Boulder, Back Shrubs)
+      build3DHidingSpots(scene);
+
+      // Mouse & Touch Orbit + Tap Interaction
+      canvas.addEventListener('mousedown', (e) => {
+        garden3D.isDragging = true;
+        garden3D.dragMoved = false;
+        garden3D.prevX = e.clientX;
+        garden3D.prevY = e.clientY;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!garden3D.isDragging) return;
+        const dx = e.clientX - garden3D.prevX;
+        const dy = e.clientY - garden3D.prevY;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) garden3D.dragMoved = true;
+        garden3D.orbitTheta -= dx * 0.009;
+        garden3D.orbitPhi = Math.max(0.45, Math.min(1.32, garden3D.orbitPhi - dy * 0.007));
+        garden3D.prevX = e.clientX;
+        garden3D.prevY = e.clientY;
+        update3DCameraOrbit();
+      });
+      window.addEventListener('mouseup', (e) => {
+        if (garden3D.isDragging && !garden3D.dragMoved) {
+          handle3DCanvasTap(e.clientX, e.clientY);
+        }
+        garden3D.isDragging = false;
+      });
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          garden3D.isDragging = true;
+          garden3D.dragMoved = false;
+          garden3D.prevX = e.touches[0].clientX;
+          garden3D.prevY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+      canvas.addEventListener('touchmove', (e) => {
+        if (!garden3D.isDragging || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - garden3D.prevX;
+        const dy = e.touches[0].clientY - garden3D.prevY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) garden3D.dragMoved = true;
+        garden3D.orbitTheta -= dx * 0.01;
+        garden3D.orbitPhi = Math.max(0.45, Math.min(1.32, garden3D.orbitPhi - dy * 0.008));
+        garden3D.prevX = e.touches[0].clientX;
+        garden3D.prevY = e.touches[0].clientY;
+        update3DCameraOrbit();
+      }, { passive: true });
+      canvas.addEventListener('touchend', (e) => {
+        if (garden3D.isDragging && !garden3D.dragMoved && e.changedTouches.length > 0) {
+          handle3DCanvasTap(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+        }
+        garden3D.isDragging = false;
+      });
+
+      window.addEventListener('resize', resizePetGarden3D);
+
+      update3DCameraOrbit();
+      start3DAnimationLoop();
+    }
+
+    function build3DHidingSpots(scene) {
+      const makeBush = (spotId, x, z, berryColor) => {
+        const grp = new THREE.Group();
+        grp.position.set(x, 0, z);
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+        const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.75, 14, 12), leafMat);
+        s1.position.set(0, 0.58, 0);
+        s1.castShadow = true;
+        const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.56, 12, 10), leafMat);
+        s2.position.set(-0.52, 0.44, 0.12);
+        const s3 = new THREE.Mesh(new THREE.SphereGeometry(0.54, 12, 10), leafMat);
+        s3.position.set(0.52, 0.44, 0.12);
+        grp.add(s1, s2, s3);
+
+        const berryMat = new THREE.MeshStandardMaterial({ color: berryColor });
+        [[-0.25, 0.85, 0.62], [0.3, 0.72, 0.65], [0, 0.5, 0.72], [-0.55, 0.55, 0.52]].forEach(([bx, by, bz]) => {
+          const b = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), berryMat);
+          b.position.set(bx, by, bz);
+          grp.add(b);
         });
-        syncClimbersToTrees();
-        renderCozyPetGarden();
-      }, 3200);
+        grp.userData = { spotId };
+        scene.add(grp);
+        garden3D.hidingSpotMeshes[spotId] = grp;
+      };
+
+      makeBush('bush_left', -3.5, 1.3, 0xf43f5e);
+      makeBush('bush_right', 3.6, 1.2, 0xfacc15);
+      makeBush('pine_grove', 0.0, -3.2, 0x38bdf8);
+
+      // Cozy 3D Pet House (back left)
+      const houseGrp = new THREE.Group();
+      houseGrp.position.set(-3.4, 0, -2.1);
+      const base = new THREE.Mesh(
+        new THREE.BoxGeometry(1.35, 1.05, 1.25),
+        new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.7 })
+      );
+      base.position.y = 0.52;
+      base.castShadow = true;
+      const roof = new THREE.Mesh(
+        new THREE.ConeGeometry(1.12, 0.78, 4),
+        new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.6 })
+      );
+      roof.position.y = 1.42;
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      const door = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.28, 0.1, 14),
+        new THREE.MeshStandardMaterial({ color: 0x451a03 })
+      );
+      door.rotation.x = Math.PI / 2;
+      door.position.set(0, 0.34, 0.62);
+      houseGrp.add(base, roof, door);
+      houseGrp.userData = { spotId: 'pet_house' };
+      scene.add(houseGrp);
+      garden3D.hidingSpotMeshes['pet_house'] = houseGrp;
+
+      // Smooth Garden Boulder + Fern (back right)
+      const rockGrp = new THREE.Group();
+      rockGrp.position.set(3.4, 0, -2.0);
+      const rock = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.85, 1),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.9 })
+      );
+      rock.scale.set(1.2, 0.85, 0.95);
+      rock.position.y = 0.55;
+      rock.castShadow = true;
+      const smallRock = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.48, 1),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 })
+      );
+      smallRock.position.set(-0.7, 0.32, 0.3);
+      rockGrp.add(rock, smallRock);
+      rockGrp.userData = { spotId: 'big_rock' };
+      scene.add(rockGrp);
+      garden3D.hidingSpotMeshes['big_rock'] = rockGrp;
+    }
+
+    function buildProcedural3DPet(petId) {
+      const palette = PET_3D_COLORS[petId] || { body: 0xf59e0b, accent: 0xffffff, ear: 0xb45309 };
+      const group = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: palette.body, roughness: 0.45 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: palette.accent || 0xffffff, roughness: 0.5 });
+      const earMat = new THREE.MeshStandardMaterial({ color: palette.ear || palette.body, roughness: 0.5 });
+
+      // Body
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 16), bodyMat);
+      body.position.y = 0.48;
+      body.scale.set(1.0, 0.95, 1.15);
+      body.castShadow = true;
+      group.add(body);
+
+      // Belly patch
+      const belly = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 12), accentMat);
+      belly.position.set(0, 0.46, 0.28);
+      group.add(belly);
+
+      // Head
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 16), bodyMat);
+      head.position.set(0, 0.96, 0.24);
+      head.castShadow = true;
+      group.add(head);
+
+      // Cute Glossy Eyes + Shine
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.15 });
+      const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      [-0.16, 0.16].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 10), eyeMat);
+        eye.position.set(ex, 1.02, 0.6);
+        const shine = new THREE.Mesh(new THREE.SphereGeometry(0.024, 6, 6), shineMat);
+        shine.position.set(ex + 0.02, 1.04, 0.655);
+        group.add(eye, shine);
+      });
+
+      // Snout or Beak
+      if (['penguin', 'duck', 'chick'].includes(petId)) {
+        const beak = new THREE.Mesh(
+          new THREE.ConeGeometry(0.11, 0.22, 10),
+          new THREE.MeshStandardMaterial({ color: palette.beak || 0xf97316 })
+        );
+        beak.rotation.x = Math.PI / 2;
+        beak.position.set(0, 0.93, 0.68);
+        group.add(beak);
+      } else {
+        const snout = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), accentMat);
+        snout.scale.set(1.2, 0.85, 0.9);
+        snout.position.set(0, 0.9, 0.6);
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), eyeMat);
+        nose.position.set(0, 0.94, 0.72);
+        group.add(snout, nose);
+      }
+
+      // Species-specific features (Ears, Shell, Mane, Wings, Horn, Tentacles, Tail)
+      if (petId === 'bunny') {
+        [-0.16, 0.16].forEach(ex => {
+          const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.52, 10), bodyMat);
+          ear.position.set(ex, 1.48, 0.2);
+          const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.42, 8), earMat);
+          inner.position.set(ex, 1.48, 0.23);
+          group.add(ear, inner);
+        });
+      } else if (['cat', 'fox', 'tiger', 'redpanda'].includes(petId)) {
+        [-0.22, 0.22].forEach(ex => {
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.28, 4), earMat);
+          ear.position.set(ex, 1.38, 0.22);
+          group.add(ear);
+        });
+      } else if (['panda', 'koala', 'bear', 'mouse', 'hamster', 'monkey', 'piglet'].includes(petId)) {
+        const earSize = petId === 'koala' || petId === 'mouse' ? 0.17 : 0.13;
+        [-0.28, 0.28].forEach(ex => {
+          const ear = new THREE.Mesh(new THREE.SphereGeometry(earSize, 12, 10), earMat);
+          ear.position.set(ex, 1.3, 0.2);
+          group.add(ear);
+        });
+      } else if (petId === 'lion') {
+        const mane = new THREE.Mesh(
+          new THREE.TorusGeometry(0.38, 0.15, 10, 18),
+          new THREE.MeshStandardMaterial({ color: palette.mane || 0xb45309 })
+        );
+        mane.position.set(0, 0.96, 0.2);
+        group.add(mane);
+      } else if (petId === 'unicorn') {
+        const horn = new THREE.Mesh(
+          new THREE.ConeGeometry(0.07, 0.42, 10),
+          new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.4, roughness: 0.2 })
+        );
+        horn.position.set(0, 1.48, 0.32);
+        horn.rotation.x = 0.25;
+        group.add(horn);
+      } else if (['dragon', 'bat'].includes(petId)) {
+        const wingMat = new THREE.MeshStandardMaterial({ color: palette.wing || 0xf59e0b, side: THREE.DoubleSide });
+        [-0.52, 0.52].forEach((wx, i) => {
+          const wing = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.06, 0.34), wingMat);
+          wing.position.set(wx, 0.72, 0.0);
+          wing.rotation.z = i === 0 ? 0.35 : -0.35;
+          group.add(wing);
+        });
+      } else if (petId === 'turtle') {
+        const shell = new THREE.Mesh(
+          new THREE.SphereGeometry(0.54, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+          new THREE.MeshStandardMaterial({ color: palette.shell || 0x15803d })
+        );
+        shell.position.set(0, 0.42, -0.05);
+        group.add(shell);
+      } else if (['octopus', 'jellyfish', 'crab', 'spider'].includes(petId)) {
+        for (let t = 0; t < 6; t++) {
+          const ang = (t / 6) * Math.PI * 2;
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.36, 8), earMat);
+          leg.position.set(Math.cos(ang) * 0.36, 0.22, Math.sin(ang) * 0.36);
+          leg.rotation.z = Math.cos(ang) * 0.45;
+          group.add(leg);
+        }
+      } else {
+        // Default cute floppy ears + tail
+        [-0.25, 0.25].forEach(ex => {
+          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10), earMat);
+          ear.scale.set(0.7, 1.3, 0.7);
+          ear.position.set(ex, 1.24, 0.2);
+          group.add(ear);
+        });
+      }
+
+      // 4 Cute Paws / Feet
+      [[-0.22, 0.32], [0.22, 0.32], [-0.22, -0.25], [0.22, -0.25]].forEach(([fx, fz]) => {
+        const foot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), accentMat);
+        foot.position.set(fx, 0.11, fz);
+        group.add(foot);
+      });
+
+      // Invisible generous hit-sphere so tapping pets on mobile is effortless
+      const hitSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(0.95, 8, 8),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitSphere.position.set(0, 0.75, 0);
+      hitSphere.userData = { petId };
+      group.add(hitSphere);
+      group.userData = { petId, hitSphere };
+
+      return group;
+    }
+
+    function build3DSupplyMesh(itemId) {
+      const grp = new THREE.Group();
+      if (itemId === 'pond') {
+        const water = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.15, 1.15, 0.08, 24),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, metalness: 0.2 })
+        );
+        water.position.y = 0.04;
+        const rim = new THREE.Mesh(
+          new THREE.TorusGeometry(1.16, 0.1, 8, 24),
+          new THREE.MeshStandardMaterial({ color: 0x94a3b8 })
+        );
+        rim.rotation.x = Math.PI / 2;
+        rim.position.y = 0.06;
+        grp.add(water, rim);
+      } else if (itemId === 'tree' || itemId === 'eucalyptus') {
+        const trunk = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.22, 0.3, 1.5, 10),
+          new THREE.MeshStandardMaterial({ color: 0x78350f })
+        );
+        trunk.position.y = 0.75;
+        trunk.castShadow = true;
+        const leafCol = itemId === 'eucalyptus' ? 0x34d399 : 0x16a34a;
+        const crown = new THREE.Mesh(
+          new THREE.SphereGeometry(0.95, 14, 12),
+          new THREE.MeshStandardMaterial({ color: leafCol })
+        );
+        crown.position.y = 1.85;
+        crown.castShadow = true;
+        grp.add(trunk, crown);
+      } else if (itemId === 'ball') {
+        const ball = new THREE.Mesh(
+          new THREE.SphereGeometry(0.32, 16, 14),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
+        );
+        ball.position.y = 0.32;
+        ball.castShadow = true;
+        const spot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.33, 8, 8),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, wireframe: true })
+        );
+        spot.position.y = 0.32;
+        grp.add(ball, spot);
+      } else if (itemId === 'bed') {
+        const cushion = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.75, 0.82, 0.24, 18),
+          new THREE.MeshStandardMaterial({ color: 0xf472b6 })
+        );
+        cushion.position.y = 0.12;
+        grp.add(cushion);
+      } else if (itemId === 'castle') {
+        const tower = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.65, 0.75, 1.5, 12),
+          new THREE.MeshStandardMaterial({ color: 0xfbcfe8 })
+        );
+        tower.position.y = 0.75;
+        const spire = new THREE.Mesh(
+          new THREE.ConeGeometry(0.75, 0.85, 12),
+          new THREE.MeshStandardMaterial({ color: 0xa855f7 })
+        );
+        spire.position.y = 1.9;
+        grp.add(tower, spire);
+      } else if (itemId === 'crown') {
+        const crown = new THREE.Mesh(
+          new THREE.TorusGeometry(0.42, 0.11, 8, 16),
+          new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.6, roughness: 0.2 })
+        );
+        crown.rotation.x = Math.PI / 2;
+        crown.position.y = 2.6;
+        grp.add(crown);
+      } else {
+        const box = new THREE.Mesh(
+          new THREE.BoxGeometry(0.55, 0.55, 0.55),
+          new THREE.MeshStandardMaterial({ color: 0xfbbf24 })
+        );
+        box.position.y = 0.28;
+        grp.add(box);
+      }
+      return grp;
+    }
+
+    function triggerHideAndSeekAction() {
+      const activeIds = state.activeSquad.length > 0 ? state.activeSquad : state.ownedPets;
+      if (activeIds.length === 0) {
+        showToast('🥚 Visit Pet Shop to adopt your first pet!');
+        return;
+      }
+      if (!state.showPetGarden) {
+        state.showPetGarden = true;
+        updatePetGardenDrawerUI();
+      }
+      initPetGarden3D();
+      resizePetGarden3D();
+
+      const nextHiding = {};
+      activeIds.forEach((pid, idx) => {
+        const spot = GARDEN_HIDING_SPOTS[(idx + Math.floor(Math.random() * GARDEN_HIDING_SPOTS.length)) % GARDEN_HIDING_SPOTS.length];
+        nextHiding[pid] = { spotId: spot.id, found: false };
+        gardenSim.petPositions[pid] = {
+          x: spot.xPct,
+          y: spot.yPct,
+          jumping: false,
+          mood: '🙈',
+          climbed: false
+        };
+      });
+      state.hidingPets = nextHiding;
+      playConfirmationChime();
+      showToast(`🙈 ${activeIds.length} pet(s) hid behind bushes/house! Rotate 3D view & tap them!`);
+      renderCozyPetGarden();
+    }
+
+    function foundHidingPet(petId) {
+      const hideRec = state.hidingPets && state.hidingPets[petId];
+      if (!hideRec || hideRec.found) return;
+      hideRec.found = true;
+
+      const meta = PET_CATALOG.find(p => p.id === petId);
+      const customName = state.petNames[petId] || (meta ? meta.name : petId);
+
+      // Jump forward onto the sunny lawn
+      gardenSim.petPositions[petId] = {
+        x: 35 + Math.random() * 30,
+        y: 72 + Math.random() * 12,
+        jumping: true,
+        mood: '🎉',
+        climbed: false
+      };
+
+      addPetExpWithLevelCheck(10, [petId]);
+      state.petLove += 2;
+      playConfirmationChime();
+      speakEnglish(`You found ${customName}!`, 1.0);
+
+      const remaining = Object.values(state.hidingPets).filter(h => !h.found).length;
+      if (remaining === 0) {
+        state.coins += 2;
+        state.hidingPets = {};
+        showToast(`🏆 Found all hiding pets! +2 🪙 Bonus Coins • +10 EXP • +2 ❤️!`);
+      } else {
+        showToast(`🎉 Found ${meta ? meta.emoji : ''} ${customName}! +10 EXP • +2 ❤️ (${remaining} still hiding!)`);
+      }
+
+      setTimeout(() => {
+        if (gardenSim.petPositions[petId]) {
+          gardenSim.petPositions[petId].jumping = false;
+          gardenSim.petPositions[petId].mood = '';
+        }
+        if (state.showPetGarden) renderCozyPetGarden();
+      }, 1500);
+
+      saveProgress(true);
+      updateHeaderAndPetUI();
+    }
+
+    function handle3DCanvasTap(clientX, clientY) {
+      const canvas = document.getElementById('petGarden3DCanvas');
+      if (!canvas || !garden3D.camera || !garden3D.scene || typeof THREE === 'undefined') return;
+      const rect = canvas.getBoundingClientRect();
+      const ndc = new THREE.Vector2(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1
+      );
+      const raycaster = new THREE.Raycaster();
+      raycaster.setFromCamera(ndc, garden3D.camera);
+
+      // 1. Check if user tapped a 3D pet (especially a hiding pet!)
+      const petHitBoxes = Object.values(garden3D.petMeshes).map(g => g.userData && g.userData.hitSphere).filter(Boolean);
+      const petHits = raycaster.intersectObjects(petHitBoxes, false);
+      if (petHits.length > 0) {
+        const hitPetId = petHits[0].object.userData.petId;
+        if (state.hidingPets && state.hidingPets[hitPetId] && !state.hidingPets[hitPetId].found) {
+          foundHidingPet(hitPetId);
+          return;
+        }
+        // Otherwise hug/pet this 3D animal!
+        selectFocusedPet(hitPetId);
+        if (gardenSim.petPositions[hitPetId]) {
+          gardenSim.petPositions[hitPetId].jumping = true;
+          gardenSim.petPositions[hitPetId].mood = '❤️';
+          setTimeout(() => {
+            if (gardenSim.petPositions[hitPetId]) {
+              gardenSim.petPositions[hitPetId].jumping = false;
+              gardenSim.petPositions[hitPetId].mood = '';
+            }
+          }, 1100);
+        }
+        state.petLove += 1;
+        addPetExpWithLevelCheck(3, [hitPetId]);
+        saveProgress(false);
+        updateHeaderAndPetUI();
+        return;
+      }
+
+      // 2. Check if user tapped a hiding spot bush/house that currently hides a pet
+      const spotMeshes = Object.values(garden3D.hidingSpotMeshes);
+      const spotHits = raycaster.intersectObjects(spotMeshes, true);
+      if (spotHits.length > 0 && state.hidingPets) {
+        let obj = spotHits[0].object;
+        while (obj && !obj.userData.spotId) obj = obj.parent;
+        if (obj && obj.userData.spotId) {
+          const hiddenEntry = Object.entries(state.hidingPets).find(([, info]) => !info.found && info.spotId === obj.userData.spotId);
+          if (hiddenEntry) {
+            foundHidingPet(hiddenEntry[0]);
+            return;
+          }
+        }
+      }
+
+      // 3. Check ground tap for moving item, placing food, or kicking ball
+      if (garden3D.groundMesh) {
+        const gHits = raycaster.intersectObject(garden3D.groundMesh, false);
+        if (gHits.length > 0) {
+          const pt = gHits[0].point;
+          const xPct = Math.max(12, Math.min(88, Math.round((pt.x / 4.6) * 42 + 50)));
+          const yPct = Math.max(54, Math.min(86, Math.round((pt.z / 3.4) * 22 + 70)));
+          if (state.selectedGardenItemToMove) {
+            moveGardenItemTo(state.selectedGardenItemToMove, xPct, yPct);
+          } else if (state.selectedFoodToPlace && Number(state.foodBag[state.selectedFoodToPlace] || 0) > 0) {
+            placeFoodAt(state.selectedFoodToPlace, xPct, yPct);
+          } else if (state.items.includes('ball')) {
+            state.itemPositions['ball'] = { x: xPct, y: yPct };
+            movePetsToward(xPct, yPct, '⚽');
+            saveProgress(false);
+            renderCozyPetGarden();
+          }
+        }
+      }
+    }
+
+    function start3DAnimationLoop() {
+      if (garden3D.animFrameId) return;
+      const clock = new THREE.Clock();
+
+      const animate = () => {
+        garden3D.animFrameId = requestAnimationFrame(animate);
+        if (!state.showPetGarden || !garden3D.renderer || !garden3D.scene || !garden3D.camera) return;
+
+        const t = clock.getElapsedTime();
+        const activeIds = state.activeSquad.length > 0 ? state.activeSquad : state.ownedPets;
+
+        // Animate 3D pets
+        activeIds.forEach((pid, idx) => {
+          const mesh = garden3D.petMeshes[pid];
+          if (!mesh) return;
+          const pos = gardenSim.petPositions[pid] || { x: 30 + idx * 14, y: 70 };
+          const world = pctToWorld3D(pos.x, pos.y);
+          const hideInfo = state.hidingPets && state.hidingPets[pid] && !state.hidingPets[pid].found ? state.hidingPets[pid] : null;
+          const pLv = getPetLevel(getSinglePetExp(pid));
+          const baseScale = getPetGrowthInfo(pLv).scale;
+
+          if (hideInfo) {
+            const spot = GARDEN_HIDING_SPOTS.find(s => s.id === hideInfo.spotId) || GARDEN_HIDING_SPOTS[0];
+            const sWorld = pctToWorld3D(spot.xPct, spot.yPct);
+            const peek = Math.sin(t * 2.8 + idx) * 0.28;
+            mesh.position.x += (sWorld.x + spot.hideOffsetX + peek - mesh.position.x) * 0.12;
+            mesh.position.z += (sWorld.z + spot.hideOffsetZ - mesh.position.z) * 0.12;
+            mesh.position.y = -0.12 + Math.abs(Math.sin(t * 3 + idx)) * 0.08;
+            mesh.scale.setScalar(baseScale * 0.85);
+            mesh.rotation.y = Math.sin(t * 2 + idx) * 0.45;
+          } else {
+            const targetY = pos.climbed ? 1.55 : 0;
+            mesh.position.x += (world.x - mesh.position.x) * 0.08;
+            mesh.position.z += (world.z - mesh.position.z) * 0.08;
+            const hop = pos.jumping
+              ? Math.abs(Math.sin(t * 8 + idx)) * 0.65
+              : Math.abs(Math.sin(t * 2.6 + idx)) * 0.08;
+            mesh.position.y = targetY + hop;
+            const celebScale = (petLevelUpCelebrating && celebratingPetIds.includes(pid))
+              ? baseScale * (1.15 + Math.sin(t * 10) * 0.15)
+              : baseScale;
+            mesh.scale.setScalar(celebScale);
+            mesh.rotation.y = Math.sin(t * 1.4 + idx * 1.3) * 0.35;
+          }
+        });
+
+        // Animate floating crown
+        if (garden3D.itemMeshes['crown']) {
+          garden3D.itemMeshes['crown'].rotation.y = t * 1.4;
+          garden3D.itemMeshes['crown'].position.y = Math.sin(t * 2.5) * 0.15;
+        }
+
+        garden3D.renderer.render(garden3D.scene, garden3D.camera);
+        update3DHudOverlay();
+      };
+
+      animate();
+    }
+
+    function update3DHudOverlay() {
+      const overlay = document.getElementById('gardenHudOverlay');
+      const canvas = document.getElementById('petGarden3DCanvas');
+      if (!overlay || !canvas || !garden3D.camera) return;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w <= 0 || h <= 0) return;
+
+      const activeIds = state.activeSquad.length > 0 ? state.activeSquad : state.ownedPets;
+      if (activeIds.length === 0) {
+        overlay.innerHTML = `<div class="h-full flex items-center justify-center text-xs font-extrabold text-emerald-950 bg-white/60">🥚 Visit Pet Shop to adopt your first 3D pet!</div>`;
+        return;
+      }
+
+      const proj = new THREE.Vector3();
+      overlay.innerHTML = activeIds.map(pid => {
+        const mesh = garden3D.petMeshes[pid];
+        const meta = PET_CATALOG.find(p => p.id === pid);
+        if (!mesh || !meta) return '';
+        proj.set(mesh.position.x, mesh.position.y + 1.45, mesh.position.z);
+        proj.project(garden3D.camera);
+        if (proj.z > 1) return '';
+        const sx = Math.round((proj.x * 0.5 + 0.5) * w);
+        const sy = Math.round((-proj.y * 0.5 + 0.5) * h);
+        const isHiding = state.hidingPets && state.hidingPets[pid] && !state.hidingPets[pid].found;
+        const customName = state.petNames[pid] || meta.name.split(' ')[0];
+        const lv = getPetLevel(getSinglePetExp(pid));
+
+        if (isHiding) {
+          return `
+            <div style="left:${sx}px; top:${sy}px;" class="absolute -translate-x-1/2 -translate-y-full bg-violet-700 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow animate-bounce">
+              🙈 Peek! Tap me!
+            </div>
+          `;
+        }
+        return `
+          <div style="left:${sx}px; top:${sy}px;" class="absolute -translate-x-1/2 -translate-y-full bg-white/90 text-slate-800 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full border border-purple-200 shadow-sm whitespace-nowrap">
+            ${meta.emoji} Lv.${lv} ${customName}
+          </div>
+        `;
+      }).join('');
     }
 
     function renderCozyPetGarden() {
       const moveToolbar = document.getElementById('gardenMoveToolbar');
       if (moveToolbar) moveToolbar.classList.toggle('hidden', state.items.length === 0);
+
+      const hideStatus = document.getElementById('hideSeekStatusText');
+      if (hideStatus) {
+        const hidingCount = Object.values(state.hidingPets || {}).filter(h => !h.found).length;
+        hideStatus.textContent = hidingCount > 0
+          ? `🙈 ${hidingCount} pet(s) hiding behind bushes/house! Drag 3D view & tap them to find!`
+          : '🧊 3D Lawn: Drag to rotate 360° • Tap "Hide Pets" for Hide & Seek!';
+      }
 
       const foodBar = document.getElementById('gardenFoodBagBar');
       const foodBtns = document.getElementById('foodBagButtons');
@@ -3674,73 +4342,71 @@
         }
       }
 
-      const furnLayer = document.getElementById('gardenFurnitureLayer');
-      if (furnLayer) {
-        const renderMovableItem = (itemId, emoji, sizeClass, label) => {
-          if (!state.items.includes(itemId)) return '';
-          const pos = getItemPosition(itemId);
-          const isSelected = state.selectedGardenItemToMove === itemId;
-          return `
-            <div draggable="true"
-              ondragstart="event.dataTransfer.setData('text/plain', 'move:${itemId}')"
-              onclick="selectGardenItemToMove('${itemId}', event)"
-              style="left:${pos.x}%; top:${pos.y}%;"
-              title="Move ${label}"
-              class="pointer-events-auto cursor-move absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center transition-all duration-300 ${isSelected ? 'ring-4 ring-amber-400 bg-white/80 rounded-2xl px-1.5 py-0.5 scale-110 z-30' : 'hover:scale-105'}">
-              <span class="${sizeClass} leading-none drop-shadow">${emoji}</span>
-            </div>
-          `;
-        };
-
-        let html = '';
-        html += renderMovableItem('pond', '🏞️', 'text-4xl md:text-5xl', 'Pond');
-        html += renderMovableItem('tree', '🌳', 'text-5xl md:text-6xl', 'Tree');
-        html += renderMovableItem('eucalyptus', '🌲', 'text-5xl md:text-6xl', 'Koala Tree');
-        html += renderMovableItem('castle', '🏰', 'text-3xl md:text-4xl', 'Castle');
-        html += renderMovableItem('crown', '👑', 'text-2xl animate-float', 'Crown');
-        html += renderMovableItem('sunlamp', '🔆', 'text-xl', 'Sun Lamp');
-        html += renderMovableItem('wheel', '🎡', 'text-2xl', 'Wheel');
-        html += renderMovableItem('ladder', '🪜', 'text-2xl', 'Ladder');
-        html += renderMovableItem('pool', '🏊', 'text-2xl', 'Pool');
-        html += renderMovableItem('yarn', '🧶', 'text-xl', 'Yarn');
-        html += renderMovableItem('bed', '🛏️', 'text-2xl', 'Bed');
-        html += renderMovableItem('ball', '⚽', 'text-xl', 'Football');
-
-        gardenSim.droppedFoods.forEach(df => {
-          html += `<div style="left:${df.x}%; top:${df.y}%;" class="absolute -translate-x-1/2 -translate-y-1/2 text-xl animate-bounce pointer-events-none">${df.emoji}</div>`;
-        });
-        furnLayer.innerHTML = html;
-      }
-
-      const petsLayer = document.getElementById('gardenPetsLayer');
       const activeIds = state.activeSquad.length > 0 ? state.activeSquad : state.ownedPets;
       syncClimbersToTrees();
 
-      if (petsLayer) {
-        if (activeIds.length === 0) {
-          petsLayer.innerHTML = `<div class="h-full flex items-center justify-center text-xs font-extrabold text-emerald-950/80">🥚 Visit Pet Shop to adopt your first pet!</div>`;
-        } else {
-          petsLayer.innerHTML = activeIds.map((pid, idx) => {
-            const meta = PET_CATALOG.find(p => p.id === pid);
-            if (!meta) return '';
-            if (!gardenSim.petPositions[pid]) {
-              gardenSim.petPositions[pid] = { x: 24 + idx * 17, y: 68, jumping: false, mood: '' };
-            }
-            const pos = gardenSim.petPositions[pid];
-            const customName = state.petNames[pid] || meta.name.split(' ')[0];
-            const thisLv = getPetLevel(getSinglePetExp(pid));
-            const thisGrowth = getPetGrowthInfo(thisLv);
-            const isCelebrating = petLevelUpCelebrating && celebratingPetIds.includes(pid);
-            const animCls = isCelebrating ? 'animate-level-up' : (pos.jumping ? 'animate-pet-jump' : '');
-            return `
-              <div style="left:${pos.x}%; top:${pos.y}%;" class="absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-700 flex flex-col items-center">
-                ${pos.mood ? `<span class="text-sm animate-heart-rise">${pos.mood}</span>` : (thisLv >= 5 ? `<span class="text-xs leading-none">${thisGrowth.badge}</span>` : '')}
-                <div style="transform: scale(${thisGrowth.scale}); transform-origin: bottom center;" class="text-3xl md:text-4xl transition-transform duration-500 ${thisGrowth.auraClass} ${animCls}">${meta.emoji}</div>
-                <span class="mt-0.5 bg-white/95 text-slate-800 text-[10px] font-extrabold px-1.5 rounded-full shadow-sm border border-purple-200">${thisGrowth.badge} Lv.${thisLv} ${customName}</span>
-              </div>
-            `;
-          }).join('');
-        }
+      // Sync Three.js 3D Scene meshes
+      if (garden3D.initialized && garden3D.scene) {
+        // Sync active 3D pets
+        Object.keys(garden3D.petMeshes).forEach(existingId => {
+          if (!activeIds.includes(existingId)) {
+            garden3D.scene.remove(garden3D.petMeshes[existingId]);
+            delete garden3D.petMeshes[existingId];
+          }
+        });
+        activeIds.forEach((pid, idx) => {
+          if (!gardenSim.petPositions[pid]) {
+            gardenSim.petPositions[pid] = { x: 24 + (idx % 5) * 14, y: 66 + Math.floor(idx / 5) * 10, jumping: false, mood: '' };
+          }
+          if (!garden3D.petMeshes[pid]) {
+            const mesh = buildProcedural3DPet(pid);
+            const wPos = pctToWorld3D(gardenSim.petPositions[pid].x, gardenSim.petPositions[pid].y);
+            mesh.position.set(wPos.x, 0, wPos.z);
+            garden3D.scene.add(mesh);
+            garden3D.petMeshes[pid] = mesh;
+          }
+        });
+
+        // Sync owned 3D supplies/toys
+        Object.keys(garden3D.itemMeshes).forEach(itemId => {
+          if (!state.items.includes(itemId)) {
+            garden3D.scene.remove(garden3D.itemMeshes[itemId]);
+            delete garden3D.itemMeshes[itemId];
+          }
+        });
+        state.items.forEach(itemId => {
+          if (!garden3D.itemMeshes[itemId]) {
+            const m = build3DSupplyMesh(itemId);
+            garden3D.scene.add(m);
+            garden3D.itemMeshes[itemId] = m;
+          }
+          const pos = getItemPosition(itemId);
+          const wPos = pctToWorld3D(pos.x, pos.y);
+          garden3D.itemMeshes[itemId].position.x = wPos.x;
+          garden3D.itemMeshes[itemId].position.z = wPos.z;
+        });
+
+        // Sync dropped 3D foods
+        const activeFoodIds = new Set(gardenSim.droppedFoods.map(f => String(f.id)));
+        Object.keys(garden3D.foodMeshes).forEach(fid => {
+          if (!activeFoodIds.has(fid)) {
+            garden3D.scene.remove(garden3D.foodMeshes[fid]);
+            delete garden3D.foodMeshes[fid];
+          }
+        });
+        gardenSim.droppedFoods.forEach(df => {
+          const key = String(df.id);
+          if (!garden3D.foodMeshes[key]) {
+            const fm = new THREE.Mesh(
+              new THREE.SphereGeometry(0.24, 12, 10),
+              new THREE.MeshStandardMaterial({ color: 0xfacc15 })
+            );
+            const wPos = pctToWorld3D(df.x, df.y);
+            fm.position.set(wPos.x, 0.24, wPos.z);
+            garden3D.scene.add(fm);
+            garden3D.foodMeshes[key] = fm;
+          }
+        });
       }
 
       const arena = document.getElementById('mainPetSquadArena');
@@ -4230,7 +4896,7 @@
           { label: 'fed baby kangaroos', zh: '餵袋鼠寶寶（fed baby kangaroos）', patterns: [/kangaroo/i] }
         ],
         grammarTraps: [
-          { pattern: /\b(take|ride|feed)\b/i, msgEn: 'Use Simple Past Tense ("took / rode", "fed") because it happened last year.', msgZh: '去年發生的事要用一般過去式："took / rode" 和 "fed"（不要用原形 take / feed）。' },
+          { pattern: /\b(take|feed)\b|\b(she|joan)\s+ride\b/i, msgEn: 'Use Simple Past Tense ("took / rode", "fed") because it happened last year.', msgZh: '去年發生的事要用一般過去式："took / rode" 和 "fed"（不要用原形 take / feed）。' },
           { pattern: /\bwe\b/i, msgEn: 'Change "we" to "Joan" or "she".', msgZh: '主語要由 "we" 改為 "Joan" 或 "she"。' }
         ]
       },
@@ -4240,7 +4906,7 @@
           { label: 'Cheung Chau activity (tricycle / cave / seafood)', zh: '長洲活動例子（tricycle / Cheung Po Tsai Cave / seafood feast）', patterns: [/tricycle/i, /cave/i, /boat/i, /seafood/i] }
         ],
         grammarTraps: [
-          { pattern: /\b(ride|go|have|visit)\b/i, msgEn: 'Use Simple Past Tense ("rode", "went", "visited", "had") for her past trip to Cheung Chau.', msgZh: '描述幾年前的長洲之旅要用一般過去式："rode"、"went"、"visited"、"had"。' },
+          { pattern: /\b(she|angie|they|her dad)\s+(ride|go|have|visit)\b/i, msgEn: 'Use Simple Past Tense ("rode", "went", "visited", "had") for her past trip to Cheung Chau.', msgZh: '描述幾年前的長洲之旅要用一般過去式："rode"、"went"、"visited"、"had"。' },
           { pattern: /\b(I|my)\b/i, msgEn: 'Change "I / my" to "Angie / she / her".', msgZh: '要把 "I / my" 改為 "Angie / she / her"。' }
         ]
       },
@@ -4251,7 +4917,7 @@
           { label: 'red at sunset', zh: '日落時變成紅色（red at sunset）', patterns: [/red/i] }
         ],
         grammarTraps: [
-          { pattern: /\b(become|change|look)\b/i, msgEn: 'Add "-s" for singular Uluru ("becomes", "changes", "looks") because we are describing a general fact.', msgZh: '描述客觀自然事實用一般現在式，單數 Uluru 後面動詞要加 s（becomes / changes / looks）。' }
+          { pattern: /\b(uluru|it|rock)\s+(become|change|look)\b/i, msgEn: 'Add "-s" for singular Uluru ("becomes", "changes", "looks") because we are describing a general fact.', msgZh: '描述客觀自然事實用一般現在式，單數 Uluru 後面動詞要加 s（becomes / changes / looks）。' }
         ]
       },
       52: {
@@ -4269,7 +4935,7 @@
           { label: 'close to Sydney Harbour Bridge', zh: '鄰近悉尼海港大橋（Sydney Harbour Bridge）', patterns: [/bridge|harbour/i] }
         ],
         grammarTraps: [
-          { pattern: /\blook like\b/i, msgEn: 'Add "-s" to "look" ("looks like") because "the roof" / "it" is singular.', msgZh: '單數主語（the roof / it）後面動詞要加 s → "looks like"。' }
+          { pattern: /\b(roof|it|house)\s+look\s+like\b/i, msgEn: 'Add "-s" to "look" ("looks like") because "the roof" / "it" is singular.', msgZh: '單數主語（the roof / it）後面動詞要加 s → "looks like"。' }
         ]
       },
       54: {
@@ -4293,8 +4959,8 @@
           { label: 'check out the website / see fun things in Toronto', zh: '瀏覽網站及了解多倫多好玩的事情（check out the website / fun things in Toronto）', patterns: [/website|check out|fun|toronto/i] }
         ],
         grammarTraps: [
-          { pattern: /\bsend\b(?!s)/i, msgEn: 'Use "sends" with "-s" ("Daisy sends a weblink...") or "sent" to match the question.', msgZh: '題目用 "Why does Daisy send..."，答句要用第三人稱單數 "Daisy sends..."！' },
-          { pattern: /\bwant\b(?!s)/i, msgEn: 'Add "-s" to "want" ("she wants Ben to...") because "she" is singular.', msgZh: '主語 "she" 是單數，動詞要加 s → "she wants Ben to..."！' }
+          { pattern: /\b(daisy|she)\s+send\b(?!s)/i, msgEn: 'Use "sends" with "-s" ("Daisy sends a weblink...") or "sent" to match the question.', msgZh: '題目用 "Why does Daisy send..."，答句要用第三人稱單數 "Daisy sends..."！' },
+          { pattern: /\b(daisy|she)\s+want\b(?!s)/i, msgEn: 'Add "-s" to "want" ("she wants Ben to...") because "she" is singular.', msgZh: '主語 "she" 是單數，動詞要加 s → "she wants Ben to..."！' }
         ]
       }
     };
@@ -4668,8 +5334,14 @@
       const headerHtml = renderStageHeaderBar(4, qIdx, STAGE4_PROOFREADING.length, 'STAGE 4: PROOFREADING (40 QUESTIONS)', 'Step 1: Tap the wrong word. Step 2: Listen & choose the correction!');
 
       const tokens = item.sentence.split(' ');
-      const step1Html = tokens.map(tok => {
+      const step1Html = tokens.map((tok, idx) => {
+        if (idx === 0 && /^\d+\/\d+\.$/.test(tok)) {
+          return `<span class="px-2.5 py-2 rounded-2xl bg-rose-100 text-rose-900 font-fredoka font-bold text-base">${tok}</span>`;
+        }
         const clean = tok.replace(/[^a-zA-Z'’]/g, '');
+        if (!clean) {
+          return `<span class="px-2 py-2 font-fredoka font-bold text-lg text-slate-700">${tok}</span>`;
+        }
         const selected = qRuntime.proofPickedWord === clean;
         return `
           <button onclick="pickProofreadingWord('${escapeForJsAttr(clean)}')"
@@ -4689,7 +5361,7 @@
             <p class="text-xs font-extrabold text-rose-800">Step 1: Tap the wrong word in the sentence:</p>
             <button type="button" onclick="speakEnglish('${escapeForJsAttr(cleanSentence)}')" class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold btn-3d">🇬🇧 Listen Sentence</button>
           </div>
-          <div class="flex flex-wrap justify-center gap-2">${step1Html}</div>
+          <div class="flex flex-wrap justify-center items-center gap-2">${step1Html}</div>
           ${renderChineseExplanationCard(item.hint)}
 
           ${qRuntime.proofStep === 2 ? `
@@ -4714,6 +5386,7 @@
     }
 
     function pickProofreadingWord(cleanWord) {
+      if (!cleanWord) return;
       const qIdx = state.stageIndex[4];
       const item = STAGE4_PROOFREADING[qIdx];
       qRuntime.proofPickedWord = cleanWord;
